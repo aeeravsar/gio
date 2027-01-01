@@ -15,6 +15,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.graphics.Matrix;
 import android.graphics.Rect;
 import android.os.Build;
@@ -136,6 +137,9 @@ public final class GioView extends SurfaceView implements Choreographer.FrameCal
 	@Override protected void onAttachedToWindow() {
 		super.onAttachedToWindow();
 		applyBarAppearance();
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+			requestApplyInsets();
+		}
 	}
 
 	@Override public boolean onKeyDown(int keyCode, KeyEvent event) {
@@ -458,6 +462,22 @@ public final class GioView extends SurfaceView implements Choreographer.FrameCal
 
 	void hideTextInput() {
 		imm.hideSoftInputFromWindow(getWindowToken(), 0);
+	}
+
+	@Override public WindowInsets onApplyWindowInsets(WindowInsets insets) {
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+			return super.onApplyWindowInsets(insets);
+		}
+		if (nhandle == 0) {
+			return insets;
+		}
+		Insets sys = insets.getInsets(
+			WindowInsets.Type.systemBars() |
+			WindowInsets.Type.ime() |
+			WindowInsets.Type.displayCutout()
+		);
+		onWindowInsets(nhandle, sys.top, sys.right, sys.bottom, sys.left);
+		return WindowInsets.CONSUMED;
 	}
 
 	@Override protected boolean fitSystemWindows(Rect insets) {
